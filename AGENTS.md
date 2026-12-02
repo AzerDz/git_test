@@ -3,7 +3,7 @@
 ## Quick Start
 
 ```bash
-cd /home/ouss/projects/repos/git_test
+cd /home/ou/projects/git_test
 python3 -m http.server 8000
 # Open http://localhost:8000 in browser
 ```
@@ -15,8 +15,10 @@ project/
 ├── index.html       # Home page - utility hub with tool cards
 ├── calculator.html  # Scientific calculator app
 ├── quicklinks.html  # Quick Links - curated links by category
+├── rps.html         # Rock Paper Scissors - first to 5
 ├── js/
-│   └── script.js    # Calculator logic, history, keyboard support
+│   ├── script.js    # Calculator logic, history, keyboard support
+│   └── rps.js       # RPS match logic, countdown, keyboard support
 ├── README.md        # Project info
 └── AGENTS.md        # This file
 ```
@@ -26,11 +28,11 @@ project/
 **Tailwind CSS** (via CDN) handles: utilities (`flex`, `grid`, `text-white`, spacing, gradients, etc.)
 
 **Custom CSS** (inline `<style>` tags) handles:
-- `@keyframes` animations (`fadeInUp`, `floatOrb`, `shake`, `slideInPanel`, etc.)
+- `@keyframes` animations (`fadeIn`, `floatOrb`, `shake`, `slideInPanel`, etc.)
 - Complex selectors (`.history-item:nth-child()` with animation delays)
 - Glassmorphism (`backdrop-filter: blur()`)
 - Hover states with gradient overlays (`::before` pseudo-elements)
-- Page transition classes (`.page-enter`, `.page-transition-out`)
+- Page transition via inline `document.body.style.opacity='0'` + `body { transition: opacity }`
 
 This is intentional. Tailwind alone cannot do animations, keyframes, or complex pseudo-elements.
 
@@ -54,6 +56,12 @@ This is intentional. Tailwind alone cannot do animations, keyframes, or complex 
 - 3 curated links per category (click to expand/collapse)
 - Back button with slide-in animation
 
+### Rock Paper Scissors Page (rps.html)
+- First-to-5 match against the computer, with draws tracked separately
+- Animated countdown before the CPU reveal
+- Match score persisted in localStorage
+- See Rock Paper Scissors Features below
+
 ## Design System
 
 ### Colors
@@ -75,10 +83,12 @@ This is intentional. Tailwind alone cannot do animations, keyframes, or complex 
 | Name | Purpose | Duration |
 |------|---------|----------|
 | `floatOrb` | Background orb movement | 8-15s, infinite |
-| `fadeInUp` | Elements appearing | 0.5s, forwards |
+| `fadeIn` | Page load / elements appearing | 0.3s, backwards |
 | `slideInFromLeft` | Back button slide | 0.4s, forwards |
-| `shake` | Error feedback | 0.5s |
+| `shake` | Error feedback / lost round | 0.5s |
 | `slideInPanel` | History panel slide | 0.3s |
+| `popIn` | RPS icon reveal | 0.3s |
+| `countdownPulse` | RPS countdown text | 0.4s |
 
 ## Calculator Features
 
@@ -107,11 +117,37 @@ This is intentional. Tailwind alone cannot do animations, keyframes, or complex 
 | `.` | Decimal |
 | `(`, `)` | Parentheses |
 
+## Rock Paper Scissors Features
+
+### Match Rules
+- First to 5 round wins takes the match
+- Draws are tracked but do not advance either side
+- Match score persists across reloads via localStorage
+- Reset starts a fresh 0-0-0 match at any time
+
+### Gameplay
+- Animated "Rock… Paper… Scissors…" countdown before the CPU reveal
+- CPU icon flickers during the countdown, then pops in on the final beat
+- Five-segment progress pips per side track the march to 5
+- A lost round triggers the shared `shake` animation
+- Match end swaps the reset button into a primary "Play again" action
+
+### Keyboard Shortcuts
+| Key | Action |
+|-----|--------|
+| `R` / `1` | Rock |
+| `P` / `2` | Paper |
+| `S` / `3` | Scissors |
+| `Enter` | Play again after a match |
+| `Escape` | Reset the match |
+
 ## Common Issues
 
 1. **Regex syntax error**: `/` inside regex must be escaped as `\/`
 2. **Calculator not responding**: Hard refresh `Ctrl+Shift+R`
 3. **Storage errors**: Check browser localStorage permissions
+4. **RPS buttons disabled briefly**: Expected during the countdown; the round reveals after ~1.2s
 
 ## Local Storage
 - `calculatorHistory`: Array of `{expression, result, timestamp}`
+- `rpsMatch`: Object of `{player, computer, draws}` for the current match

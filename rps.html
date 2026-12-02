@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Outfit', sans-serif; transition: opacity 0.2s ease; }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+            to { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        @keyframes countdownPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.96); }
+        }
+
+        body { animation: fadeIn 0.3s ease backwards; }
+
+        button:focus-visible { outline: 2px solid #4facfe; outline-offset: 2px; }
+
+        /* Scoreboard */
+        .score-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .score-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .score-player { color: #4facfe; }
+        .score-draw { color: rgba(255, 255, 255, 0.7); }
+        .score-computer { color: #f093fb; }
+
+        .pips {
+            display: flex;
+            gap: 4px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .pip {
+            flex: 1;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            transition: background-color 0.25s ease;
+        }
+
+        .pip.player.filled { background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); }
+        .pip.computer.filled { background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%); }
+
+        /* Arena */
+        .arena {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .arena.shake { animation: shake 0.5s ease; }
+
+        .arena-slot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 84px;
+            height: 84px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .arena-slot i { font-size: 2rem; }
+        .arena-slot i.pop { animation: popIn 0.3s ease; }
+
+        .icon-player { color: #4facfe; text-shadow: 0 0 18px rgba(79, 172, 254, 0.45); }
+        .icon-computer { color: #f093fb; text-shadow: 0 0 18px rgba(240, 147, 251, 0.45); }
+        .icon-neutral { color: rgba(255, 255, 255, 0.18); }
+
+        .arena-label {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .arena-vs {
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .status-line {
+            margin-top: 16px;
+            min-height: 28px;
+            line-height: 28px;
+            text-align: center;
+            font-size: 1.125rem;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .status-line.countdown { animation: countdownPulse 0.4s ease; }
+
+        .status-neutral { color: rgba(255, 255, 255, 0.5); }
+
+        .result-win {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-lose {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-draw {
+            background: linear-gradient(135deg, #667eea 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Choice buttons */
+        .choice-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 8px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .choice-btn i {
+            font-size: 1.5rem;
+            transition: color 0.2s ease;
+        }
+
+        .choice-btn[data-choice="rock"] i { color: #4facfe; }
+        .choice-btn[data-choice="paper"] i { color: #a78bfa; }
+        .choice-btn[data-choice="scissors"] i { color: #f093fb; }
+
+        .choice-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            border-color: rgba(102, 126, 234, 0.6);
+            box-shadow: 0 8px 24px -8px rgba(102, 126, 234, 0.5);
+        }
+
+        .choice-btn:active:not(:disabled) { transform: scale(0.97); }
+
+        .choice-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .choice-btn.selected {
+            border-color: rgba(79, 172, 254, 0.7);
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.35);
+        }
+
+        /* Match action */
+        .match-action {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.75);
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .match-action:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .match-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .match-action.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .match-action.primary:hover:not(:disabled) {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            margin-left: 4px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            font-family: inherit;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 480px) {
+            .arena-slot { width: 72px; height: 72px; }
+            .arena-slot i { font-size: 1.75rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0f] min-h-screen flex items-center justify-center px-5 py-16 sm:py-20 relative overflow-x-hidden">
+    <div class="absolute w-[200px] h-[200px] rounded-full bg-gradient-to-br from-[#667eea] to-[#764ba2] blur-3xl opacity-40 pointer-events-none -top-[100px] -left-[50px] animate-[floatOrb_8s_ease-in-out_infinite]"></div>
+    <div class="absolute w-[150px] h-[150px] rounded-full bg-gradient-to-br from-[#4facfe] to-[#00f2fe] blur-3xl opacity-40 pointer-events-none -bottom-[80px] -right-[30px] animate-[floatOrb_10s_ease-in-out_infinite_reverse]"></div>
+    <div class="absolute w-[180px] h-[180px] rounded-full bg-gradient-to-br from-[#f093fb] to-[#f5576c] blur-3xl opacity-25 pointer-events-none top-[55%] left-[6%] animate-[floatOrb_12s_ease-in-out_infinite]"></div>
+
+    <a href="index.html" onclick="document.body.style.opacity='0'" class="fixed top-5 left-5 flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10 transition-all z-50">
+        <i class="fas fa-arrow-left"></i>
+        Home
+    </a>
+
+    <main class="relative w-full max-w-[520px] p-6 sm:p-[30px] rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)]">
+        <header class="text-center mb-6">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#4facfe] bg-clip-text text-transparent">
+                Rock Paper Scissors
+            </h1>
+            <p class="text-sm text-white/60">First to 5 wins. Choose your weapon.</p>
+        </header>
+
+        <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="score-card">
+                <div class="score-label">You</div>
+                <div id="playerScore" class="score-value score-player">0</div>
+                <div id="playerPips" class="pips" aria-hidden="true"></div>
+            </div>
+            <div class="score-card">
+                <div class="score-label">Draws</div>
+                <div id="drawScore" class="score-value score-draw">0</div>
+            </div>
+            <div class="score-card">
+                <div class="score-label">CPU</div>
+                <div id="computerScore" class="score-value score-computer">0</div>
+                <div id="computerPips" class="pips" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <div id="arena" class="arena mb-6">
+            <div class="flex items-center justify-center gap-6 sm:gap-10">
+                <div class="text-center">
+                    <div class="arena-slot">
+                        <i id="playerChoiceIcon" class="fas fa-question icon-neutral"></i>
+                    </div>
+                    <div class="arena-label">You</div>
+                </div>
+                <div class="arena-vs">VS</div>
+                <div class="text-center">
+                    <div class="arena-slot">
+                        <i id="computerChoiceIcon" class="fas fa-question icon-neutral"></i>
+                    </div>
+                    <div class="arena-label">CPU</div>
+                </div>
+            </div>
+            <div id="statusText" class="status-line status-neutral">Make your move</div>
+            <div id="liveResult" class="sr-only" aria-live="polite"></div>
+        </div>
+
+        <div class="choice-grid grid grid-cols-3 gap-3">
+            <button type="button" class="choice-btn" data-choice="rock" aria-label="Choose rock">
+                <i class="fas fa-hand-back-fist" aria-hidden="true"></i>
+                <span>Rock</span>
+            </button>
+            <button type="button" class="choice-btn" data-choice="paper" aria-label="Choose paper">
+                <i class="fas fa-hand" aria-hidden="true"></i>
+                <span>Paper</span>
+            </button>
+            <button type="button" class="choice-btn" data-choice="scissors" aria-label="Choose scissors">
+                <i class="fas fa-hand-scissors" aria-hidden="true"></i>
+                <span>Scissors</span>
+            </button>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between gap-3">
+            <button id="resetMatch" type="button" class="match-action">Reset match</button>
+            <p class="text-xs text-white/40">
+                <kbd class="kbd">R</kbd><kbd class="kbd">P</kbd><kbd class="kbd">S</kbd>
+            </p>
+        </div>
+    </main>
+
+    <script src="js/rps.js"></script>
+</body>
+</html>

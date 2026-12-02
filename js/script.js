@@ -54,6 +54,8 @@ class Calculator {
     createHistoryPanel() {
         this.historyPanel = document.createElement('div');
         this.historyPanel.className = 'history-panel';
+        this.historyPanel.setAttribute('role', 'dialog');
+        this.historyPanel.setAttribute('aria-label', 'Calculation history');
         this.historyPanel.innerHTML = `
             <h2 class="history-title">History</h2>
             <div class="history-list" id="historyList"></div>
@@ -109,8 +111,8 @@ class Calculator {
             <div class="history-item" data-index="${index}">
                 <div class="history-expression">${item.expression}</div>
                 <div class="history-result">= ${item.result}</div>
-                <button class="history-delete" data-index="${index}" style="position: absolute; top: 8px; right: 8px; background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 4px;">
-                    <i class="fas fa-times"></i>
+                <button class="history-delete" data-index="${index}" aria-label="Delete calculation">
+                    <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
         `).join('');
@@ -181,6 +183,12 @@ class Calculator {
     //==========================================================================
     bindEvents() {
         const grid = document.querySelector('.button-grid');
+
+        if (!grid) {
+            console.error('Calculator: keypad container (.button-grid) not found');
+            return;
+        }
+
         grid.addEventListener('click', (e) => {
             const btn = e.target.closest('.calc-btn');
             if (!btn) return;
@@ -323,8 +331,12 @@ class Calculator {
     //==========================================================================
     // SCIENTIFIC FUNCTIONS
     //==========================================================================
+    readCurrentNumber() {
+        return parseFloat(this.currentInput.replace(/,/g, ''));
+    }
+
     handleFunction(func) {
-        const num = parseFloat(this.currentInput);
+        const num = this.readCurrentNumber();
         if (isNaN(num)) {
             this.showError('Invalid input');
             return;
@@ -335,6 +347,11 @@ class Calculator {
             case 'sqrt': result = Math.sqrt(num); break;
         }
 
+        if (isNaN(result) || !isFinite(result)) {
+            this.showError('Math error');
+            return;
+        }
+
         this.previousInput = `√(${this.currentInput})`;
         this.currentInput = this.formatResult(result);
         this.lastResult = result;
@@ -342,7 +359,12 @@ class Calculator {
     }
 
     handleScientific(func) {
-        let num = parseFloat(this.currentInput);
+        let num = this.readCurrentNumber();
+
+        if (isNaN(num)) {
+            this.showError('Invalid input');
+            return;
+        }
 
         switch (func) {
             case 'sin': num = Math.sin(num * Math.PI / 180); break;
@@ -388,14 +410,14 @@ class Calculator {
     }
 
     negate() {
-        const num = parseFloat(this.currentInput);
+        const num = this.readCurrentNumber();
         if (!isNaN(num) && num !== 0) {
             this.currentInput = this.formatResult(-num);
         }
     }
 
     handleFactorial() {
-        const num = parseFloat(this.currentInput);
+        const num = this.readCurrentNumber();
         if (!Number.isInteger(num) || num < 0) {
             this.showError('Invalid factorial');
             return;
@@ -447,7 +469,7 @@ class Calculator {
     // EXPRESSION PARSER
     //==========================================================================
     safeEvaluate(expression) {
-        let expr = expression.replace(/\s+/g, ' ').trim();
+        let expr = expression.replace(/,/g, '').replace(/\s+/g, ' ').trim();
 
         expr = expr
             .replace(/×/g, '*')
@@ -638,12 +660,9 @@ class Calculator {
         this.currentInput = message;
         this.shouldResetDisplay = true;
 
-        this.currentDisplay.classList.add('error-shake');
-        this.currentDisplay.parentElement.classList.add('error');
-        setTimeout(() => {
-            this.currentDisplay.classList.remove('error-shake');
-            this.currentDisplay.parentElement.classList.remove('error');
-        }, 500);
+        const displayBox = this.currentDisplay.parentElement;
+        displayBox.classList.add('error');
+        setTimeout(() => displayBox.classList.remove('error'), 500);
     }
 
     updateDisplay() {

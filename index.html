@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: 'Outfit', sans-serif; }
+        body { font-family: 'Outfit', sans-serif; transition: opacity 0.2s ease; }
         
         @keyframes floatOrb {
             0%, 100% { transform: translate(0, 0) scale(1); }
@@ -23,7 +23,7 @@
             to { opacity: 1; }
         }
 
-        body { animation: fadeIn 0.3s ease forwards; opacity: 0; }
+        body { animation: fadeIn 0.3s ease backwards; }
 
         .orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); }
     </style>
@@ -58,13 +58,13 @@
                 <p class="text-sm text-white/60">Curated collection of essential links</p>
             </a>
 
-            <div class="flex flex-col justify-between bg-gradient-to-br from-[#1a1a2e] to-[#16213e] rounded-2xl p-8 border border-white/10 backdrop-blur-xl opacity-50 cursor-not-allowed h-full">
+            <a href="rps.html" class="flex flex-col justify-between bg-gradient-to-br from-[#1a1a2e] to-[#16213e] rounded-2xl p-8 border border-white/10 backdrop-blur-xl hover:-translate-y-1 hover:shadow-lg transition-all h-full" onclick="document.body.style.opacity='0'">
                 <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#f093fb] to-[#f5576c] flex items-center justify-center mb-4 mx-auto">
-                    <i class="fas fa-tools text-2xl text-white"></i>
+                    <i class="fas fa-hand-scissors text-2xl text-white"></i>
                 </div>
-                <h2 class="text-xl font-semibold text-white mb-2">More Tools</h2>
-                <p class="text-sm text-white/60">Coming soon</p>
-            </div>
+                <h2 class="text-xl font-semibold text-white mb-2">Rock Paper Scissors</h2>
+                <p class="text-sm text-white/60">First to 5 wins against the computer</p>
+            </a>
 
             <div class="flex flex-col justify-between bg-gradient-to-br from-[#1a1a2e] to-[#16213e] rounded-2xl p-8 border border-white/10 backdrop-blur-xl opacity-50 cursor-not-allowed h-full">
                 <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#667eea] to-[#764ba2] flex items-center justify-center mb-4 mx-auto">
