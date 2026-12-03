@@ -16,9 +16,11 @@ project/
 ├── calculator.html  # Scientific calculator app
 ├── quicklinks.html  # Quick Links - curated links by category
 ├── rps.html         # Rock Paper Scissors - first to 5
+├── etch.html        # Etch-a-Sketch - twin-knob drawing toy
 ├── js/
 │   ├── script.js    # Calculator logic, history, keyboard support
-│   └── rps.js       # RPS match logic, countdown, keyboard support
+│   ├── rps.js       # RPS match logic, countdown, keyboard support
+│   └── etch.js      # Etch-a-Sketch canvas, knobs, persistence
 ├── README.md        # Project info
 └── AGENTS.md        # This file
 ```
@@ -62,6 +64,13 @@ This is intentional. Tailwind alone cannot do animations, keyframes, or complex 
 - Match score persisted in localStorage
 - See Rock Paper Scissors Features below
 
+### Etch-a-Sketch Page (etch.html)
+- Twin rotary knobs draw a continuous line on a dot-grid canvas
+- Arrow keys mirror the knobs; Shift moves five cells
+- "Shake to erase" clears the screen with an animation
+- Drawing and pen position persisted in localStorage
+- See Etch-a-Sketch Features below
+
 ## Design System
 
 ### Colors
@@ -89,6 +98,8 @@ This is intentional. Tailwind alone cannot do animations, keyframes, or complex 
 | `slideInPanel` | History panel slide | 0.3s |
 | `popIn` | RPS icon reveal | 0.3s |
 | `countdownPulse` | RPS countdown text | 0.4s |
+| `etchShake` | Etch-a-Sketch screen shake on erase | 0.5s |
+| `penPulse` | Etch-a-Sketch pen-tip glow | 2s, infinite |
 
 ## Calculator Features
 
@@ -141,13 +152,37 @@ This is intentional. Tailwind alone cannot do animations, keyframes, or complex 
 | `Enter` | Play again after a match |
 | `Escape` | Reset the match |
 
+## Etch-a-Sketch Features
+
+### Drawing
+- Twin rotary knobs: horizontal (↔) and vertical (↕); every 15° of rotation moves the pen one cell
+- Pointer drags rotate the knob grip with the turn
+- Arrow keys mirror the knobs; `Shift` + arrow moves five cells
+- The line is stored as grid points and redrawn on resize, so it stays sharp at any size
+- Pen position is clamped to the 80×60 grid
+
+### Shake & Persistence
+- "Shake to erase" (or `E` / `Escape`) plays `etchShake`, clears the line, and recenters the pen
+- Sketch and cursor position restore from localStorage on reload
+- Corrupt or out-of-range saved data falls back to a blank screen
+
+### Keyboard Shortcuts
+| Key | Action |
+|-----|--------|
+| `←` / `→` | Move pen left/right |
+| `↑` / `↓` | Move pen up/down |
+| `Shift` + arrow | Move five cells |
+| `E` / `Escape` | Shake to erase |
+
 ## Common Issues
 
 1. **Regex syntax error**: `/` inside regex must be escaped as `\/`
 2. **Calculator not responding**: Hard refresh `Ctrl+Shift+R`
 3. **Storage errors**: Check browser localStorage permissions
 4. **RPS buttons disabled briefly**: Expected during the countdown; the round reveals after ~1.2s
+5. **Etch-a-Sketch screen does not draw freehand**: Movement is knob/arrow driven by design; drag a knob in a circle or use the arrow keys
 
 ## Local Storage
 - `calculatorHistory`: Array of `{expression, result, timestamp}`
 - `rpsMatch`: Object of `{player, computer, draws}` for the current match
+- `etchSketch`: Object of `{v, points, x, y}` for the current drawing and pen position

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etch-a-Sketch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Outfit', sans-serif; transition: opacity 0.2s ease; }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes etchShake {
+            0%, 100% { transform: translate(0, 0) rotate(0); }
+            15% { transform: translate(-7px, 0) rotate(-0.6deg); }
+            30% { transform: translate(6px, 0) rotate(0.6deg); }
+            45% { transform: translate(-5px, 0) rotate(-0.4deg); }
+            60% { transform: translate(4px, 0) rotate(0.4deg); }
+            75% { transform: translate(-2px, 0) rotate(-0.2deg); }
+        }
+
+        @keyframes penPulse {
+            0%, 100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.75); }
+        }
+
+        body { animation: fadeIn 0.3s ease backwards; }
+
+        button:focus-visible,
+        a:focus-visible { outline: 2px solid #4facfe; outline-offset: 2px; }
+
+        .orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); }
+
+        .etch-frame {
+            position: relative;
+            padding: 16px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 45px -20px rgba(0, 0, 0, 0.8);
+        }
+
+        .etch-frame.shaking { animation: etchShake 0.5s ease; }
+
+        .etch-screen {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background-color: #07070d;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 12px 12px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+
+        #etchCanvas {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pen-tip {
+            position: absolute;
+            z-index: 2;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #bdefff;
+            box-shadow: 0 0 8px #4facfe, 0 0 18px #00f2fe;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: penPulse 2s ease-in-out infinite;
+        }
+
+        .etch-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .knob-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .knob {
+            width: 74px;
+            height: 74px;
+            padding: 5px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02));
+            box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .knob:hover {
+            border-color: rgba(79, 172, 254, 0.5);
+            box-shadow: 0 0 0 1px rgba(79, 172, 254, 0.2), 0 0 24px rgba(79, 172, 254, 0.25);
+        }
+
+        .knob:active { cursor: grabbing; }
+
+        .knob-grip {
+            display: block;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg, #2b2b48 0deg 6deg, #151526 6deg 12deg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7);
+            transform: rotate(0deg);
+            transition: transform 0.08s linear;
+        }
+
+        .knob-grip::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            width: 3px;
+            height: 11px;
+            border-radius: 999px;
+            background: #4facfe;
+            box-shadow: 0 0 8px rgba(79, 172, 254, 0.9);
+            transform: translateX(-50%);
+        }
+
+        .knob-grip::after {
+            content: '';
+            position: absolute;
+            inset: 26%;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: radial-gradient(circle at 35% 30%, #38385c 0%, #131322 75%);
+        }
+
+        .knob-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            white-space: nowrap;
+        }
+
+        .knob-label i {
+            margin-right: 3px;
+            color: rgba(79, 172, 254, 0.8);
+        }
+
+        .shake-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .shake-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 0 24px rgba(102, 126, 234, 0.5);
+        }
+
+        .shake-btn:active:not(:disabled) { transform: scale(0.97); }
+
+        .shake-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            margin-left: 2px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            font-family: inherit;
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 520px) {
+            .etch-controls { flex-wrap: wrap; row-gap: 14px; }
+            .shake-btn { order: 3; width: 100%; }
+            .knob { width: 64px; height: 64px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0f] min-h-screen flex items-center justify-center px-5 py-16 sm:py-20 relative overflow-x-hidden">
+    <div class="absolute w-[200px] h-[200px] rounded-full bg-gradient-to-br from-[#667eea] to-[#764ba2] blur-3xl opacity-40 pointer-events-none -top-[100px] -left-[50px] animate-[floatOrb_8s_ease-in-out_infinite]"></div>
+    <div class="absolute w-[150px] h-[150px] rounded-full bg-gradient-to-br from-[#4facfe] to-[#00f2fe] blur-3xl opacity-40 pointer-events-none -bottom-[80px] -right-[30px] animate-[floatOrb_10s_ease-in-out_infinite_reverse]"></div>
+    <div class="absolute w-[180px] h-[180px] rounded-full bg-gradient-to-br from-[#f093fb] to-[#f5576c] blur-3xl opacity-25 pointer-events-none top-[55%] left-[6%] animate-[floatOrb_12s_ease-in-out_infinite]"></div>
+
+    <a href="index.html" onclick="document.body.style.opacity='0'" class="fixed top-5 left-5 flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10 transition-all z-50">
+        <i class="fas fa-arrow-left"></i>
+        Home
+    </a>
+
+    <main class="relative w-full max-w-[560px] p-6 sm:p-[30px] rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)]">
+        <header class="text-center mb-6">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-[#667eea] via-[#764ba2] to-[#4facfe] bg-clip-text text-transparent">
+                Etch-a-Sketch
+            </h1>
+            <p class="text-sm text-white/60">Turn the knobs. Draw a neon line. Shake to start over.</p>
+        </header>
+
+        <div id="etchFrame" class="etch-frame">
+            <div id="etchScreen" class="etch-screen">
+                <canvas id="etchCanvas" width="800" height="600" role="img" aria-label="Etch-a-Sketch drawing area"></canvas>
+                <div id="penTip" class="pen-tip"></div>
+            </div>
+
+            <div class="etch-controls">
+                <div class="knob-group">
+                    <button id="knobHorizontal" type="button" class="knob" aria-label="Horizontal knob. Drag in a circle or use the left and right arrow keys." aria-describedby="knobHelp">
+                        <span class="knob-grip"></span>
+                    </button>
+                    <span class="knob-label"><i class="fas fa-arrows-left-right" aria-hidden="true"></i>Horizontal</span>
+                </div>
+
+                <button id="shakeBtn" type="button" class="shake-btn">
+                    <i class="fas fa-eraser" aria-hidden="true"></i>
+                    Shake to erase
+                </button>
+
+                <div class="knob-group">
+                    <button id="knobVertical" type="button" class="knob" aria-label="Vertical knob. Drag in a circle or use the up and down arrow keys." aria-describedby="knobHelp">
+                        <span class="knob-grip"></span>
+                    </button>
+                    <span class="knob-label"><i class="fas fa-arrows-up-down" aria-hidden="true"></i>Vertical</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p id="etchStatus" class="text-xs text-white/50 tracking-wide tabular-nums">X 40 · Y 30</p>
+            <p class="text-xs text-white/40">
+                <kbd class="kbd">←</kbd><kbd class="kbd">→</kbd><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> move
+                <span class="mx-1">·</span><kbd class="kbd">Shift</kbd> ×5
+                <span class="mx-1">·</span><kbd class="kbd">E</kbd> erase
+            </p>
+        </div>
+
+        <p id="knobHelp" class="sr-only">Drag the knobs in circles to draw, or use the arrow keys. Hold Shift to move five cells at a time.</p>
+        <div id="liveResult" class="sr-only" aria-live="polite"></div>
+    </main>
+
+    <script src="js/etch.js"></script>
+</body>
+</html>

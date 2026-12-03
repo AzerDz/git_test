@@ -31,9 +31,11 @@ project/
 ├── calculator.html  # Scientific calculator app
 ├── quicklinks.html  # Quick Links - curated links by category
 ├── rps.html         # Rock Paper Scissors - first to 5
+├── etch.html        # Etch-a-Sketch - twin-knob drawing toy
 ├── js/
 │   ├── script.js    # Calculator logic, history, keyboard support
-│   └── rps.js       # RPS match logic, countdown, keyboard support
+│   ├── rps.js       # RPS match logic, countdown, keyboard support
+│   └── etch.js      # Etch-a-Sketch canvas, knobs, persistence
 ├── README.md        # Project info
 └── AGENTS.md        # AI Agent Guidelines
 ```
@@ -67,6 +69,12 @@ project/
 - **Persistent match**: score saved to localStorage (`rpsMatch`) and restored on reload
 - **Progress pips**: five segments per side show the march to victory
 - **Keyboard Shortcuts**: R/P/S or 1/2/3 to play, Escape to reset, Enter for a rematch
+
+### Etch-a-Sketch Page (etch.html)
+- **Twin knobs**: horizontal and vertical rotary knobs draw a continuous neon line
+- **Keyboard**: arrow keys move the pen, Shift moves five cells, E/Escape shakes to erase
+- **Shake to erase**: animated clear that recenters the pen
+- **Persistent sketch**: drawing and pen position saved to localStorage (`etchSketch`)
 
 ### Design System
 - **Background**: #0a0a0f
